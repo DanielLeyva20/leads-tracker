@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Leads Tracker | TechConsult</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8z"/>
+        </svg>
+        <span class="text-xl font-bold tracking-wide">Leads Tracker</span>
+      </div>
+      <span class="text-blue-200 text-sm">Sistema de Gestión de Contactos</span>
+    </div>
+  </nav>
+
+  <div class="max-w-6xl mx-auto px-6 py-8">
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="mb-4 px-4 py-3 rounded-lg text-sm font-medium
+            {% if category == 'success' %}bg-green-100 text-green-800 border border-green-300
+            {% else %}bg-red-100 text-red-800 border border-red-300{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- FORM -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow p-6">
+          <h2 class="text-lg font-bold text-blue-700 mb-5 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 4v16m8-8H4"/>
+            </svg>
+            Registrar Lead
+          </h2>
+          <form action="/register" method="POST" class="space-y-4">
+
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Nombre Completo *</label>
+              <input type="text" name="nombre_completo" required
+                placeholder="Ej: Juan Pérez"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Correo Electrónico *</label>
+              <input type="email" name="correo" required
+                placeholder="correo@ejemplo.com"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Teléfono</label>
+              <input type="text" name="telefono"
+                placeholder="Ej: 987654321"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Interés / Servicio</label>
+              <select name="interes"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white">
+                <option value="">-- Seleccionar --</option>
+                <option>Consultoría</option>
+                <option>Desarrollo Web</option>
+                <option>Marketing Digital</option>
+                <option>Soporte TI</option>
+                <option>Otro</option>
+              </select>
+            </div>
+
+            <button type="submit"
+              class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 rounded-lg text-sm transition">
+              Registrar Lead
+            </button>
+          </form>
+        </div>
+
+        <!-- STATS -->
+        <div class="bg-blue-700 text-white rounded-2xl shadow p-5 mt-5">
+          <p class="text-blue-200 text-xs uppercase font-semibold mb-1">Total de Leads</p>
+          <p class="text-4xl font-bold">{{ leads | length }}</p>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow p-6">
+          <h2 class="text-lg font-bold text-slate-700 mb-5">Leads Registrados</h2>
+
+          {% if leads %}
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase text-xs">
+                  <th class="px-4 py-3 text-left rounded-l-lg">Nombre</th>
+                  <th class="px-4 py-3 text-left">Correo</th>
+                  <th class="px-4 py-3 text-left">Teléfono</th>
+                  <th class="px-4 py-3 text-left">Interés</th>
+                  <th class="px-4 py-3 text-left">Fecha</th>
+                  <th class="px-4 py-3 text-center rounded-r-lg">Acción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                {% for lead in leads %}
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="px-4 py-3 font-medium text-slate-700">{{ lead.nombre_completo }}</td>
+                  <td class="px-4 py-3 text-slate-500">{{ lead.correo }}</td>
+                  <td class="px-4 py-3 text-slate-500">{{ lead.telefono or '—' }}</td>
+                  <td class="px-4 py-3">
+                    {% if lead.interes %}
+                    <span class="bg-blue-100 text-blue-700 text-xs font-medium px-2 py-1 rounded-full">
+                      {{ lead.interes }}
+                    </span>
+                    {% else %}—{% endif %}
+                  </td>
+                  <td class="px-4 py-3 text-slate-400 text-xs">
+                    {{ lead.fecha_registro.strftime('%d/%m/%Y %H:%M') if lead.fecha_registro else '—' }}
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <form action="/delete/{{ lead.id }}" method="POST"
+                      onsubmit="return confirm('¿Eliminar este lead?')">
+                      <button class="text-red-400 hover:text-red-600 transition text-xs font-medium">
+                        Eliminar
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-12 text-slate-400">
+            <svg class="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8z"/>
+            </svg>
+            <p class="text-sm">No hay leads registrados aún.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center text-slate-400 text-xs py-6">
+    TechConsult &copy; 2025 — Sistema de Gestión de Contactos
+  </footer>
+</body>
+</html>
